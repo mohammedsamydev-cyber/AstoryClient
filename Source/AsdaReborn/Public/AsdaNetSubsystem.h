@@ -32,6 +32,21 @@ class ASDAREBORN_API UAsdaNetSubsystem : public UGameInstanceSubsystem, public F
 {
 	GENERATED_BODY()
 public:
+
+	// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): очки PK по ИМЕНИ персонажа — опкод 6562
+	//   (серверный патч P131, AstoryServer feature/pk-name-sync; ключа charId у сервера нет,
+	//   его теневая таблица P130 живёт по имени — оно уникально на персонажа).
+	//   Цвет имени считает плашка: белый 0..29 / красный 30..99 / чёрный 100+ (PK-SYSTEM-RULES.md §2).
+	TMap<FString, int32> PkPointsByName;
+	/** Очки PK по имени; 0, если сервер про это имя ничего не присылал (= белое имя). */
+	int32 GetPkPointsByName(const FString& CharName) const
+{
+		const int32* P = PkPointsByName.Find(CharName);
+		return P ? *P : 0;
+}
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAsdaPkPoints, const FString& /*charName*/, int32 /*points*/);
+	FOnAsdaPkPoints OnPkPoints;    // источник 6562 (полная синхронизация при входе + рассылка смен)
+
 	UAsdaNetSubsystem();
 	virtual ~UAsdaNetSubsystem() override;   // в .cpp (=default), где FAsdaConnection полный — для TUniquePtr
 
