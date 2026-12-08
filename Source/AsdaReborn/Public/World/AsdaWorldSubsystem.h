@@ -1708,6 +1708,10 @@ private:
 	//   наша метка «(Одержим)» в плашке. Приоритет источника — как у колец: charId основной.
 	void OnPeerSoulStateByCharId(int32 CharId, int32 SoulState);
 	void OnPeerSoulStateByUserIdx(int32 UserIdx, int32 SoulState);
+	// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): 6562 — очки PK по ИМЕНИ персонажа (серверный
+	//   P131). Здесь только применение к плашке живого актора (своего или соседа); если актора
+	//   ещё нет, значение подхватывается при спавне из `UAsdaNetSubsystem::PkPointsByName`.
+	void OnPkPointsChanged(const FString& CharName, int32 Points);
 	// Проставить SoulState актору (nullptr игнорируется): плашке — как есть (реагирует на 2: цвет имени +
 	//   метка), персонажу — признак `== 1` (режим «душа»: модель + вся экипировка полупрозрачны α=0.3,
 	//   `AAsdaPlayerCharacter::SetSoulTranslucent`). Обе ветки независимы.

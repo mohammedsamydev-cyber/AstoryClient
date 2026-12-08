@@ -344,6 +344,8 @@ void UAsdaWorldSubsystem::TrySpawnLocalPlayer()
 		}
 		// Фракция из кэша (6713 приходит в DB-бурсте до спавна павна): полоса лагеря + эмблема звания.
 		if (SelfCampId != -2) { SelfNP->SetCamp(SelfCampId, SelfFactionGrade); }
+		// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3): свои очки PK из кэша 6562 (мог прийти до спавна павна).
+		if (Net) { SelfNP->SetPkPoints(Net->GetPkPointsByName(SelfName)); }
 		// ★★★ ОДЕРЖИМОСТЬ СВОЕГО персонажа (закон self-nameplate-same-as-others).
 		//   ⚠ ОПРОВЕРГНУТО 2026-09-03 (см. `Reports/possess_broadcast_soulstate.md`): прежний
 		//   комментарий здесь утверждал, будто чужой SoulState по проводу не приходит. Это ложное

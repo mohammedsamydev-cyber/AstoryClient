@@ -756,6 +756,12 @@ enum NetOpcode
     OP_NET_ON_ITEM_UPGRADE_RESULT_6554 = 6554, // S->C  Net_OnItemUpgradeResult
     OP_RECV_USER_PRIMIUM_SUM = 6555, // C->S  recvUserPrimiumSum  (отв.: OP_UI_HANDLE_CRAFT_UNION_RESULT=6556)
     OP_UI_HANDLE_CRAFT_UNION_RESULT = 6556, // S->C  uiHandleCraftUnionResult
+    // ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, серверный патч P131, AstoryServer feature/pk-name-sync): рассылка очков PK
+    //   для ЦВЕТА ИМЕНИ над головой (PK-SYSTEM-RULES.md §2: белый 0..29, красный 30..99, чёрный 100+).
+    //   В стоковом протоколе опкода нет: оригинальный клиент роняет его в аудит-лог default-ветки (безвредно),
+    //   как и порт без этого этапа. Тело: u16 count, затем count записей по 24 б:
+    //   char[20] имя (cp1251, с нулём-дополнением), i16 points, i16 reserved(0).
+    OP_PK_POINTS_SYNC = 6562, // S->C  ★ наш (P131): синхронизация очков PK -> цвет имени (UNTESTED)
     OP_NET_APPLY_SLOT_STATE_FLAG = 6570, // S->C  netApplySlotStateFlag
     OP_RECV_USER_DURA_REGEN = 6571, // C->S  recvUserDuraRegen  (отв.: OP_NET_HANDLE_STATE_ARRAY_PACKET=6572)
     OP_NET_HANDLE_STATE_ARRAY_PACKET = 6572, // S->C  netHandleStateArrayPacket

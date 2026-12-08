@@ -114,6 +114,26 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Asda|Nameplate")
 	void SetSoulState(int32 InSoulState);
 
+	// ── ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): ЦВЕТ ИМЕНИ ПО ОЧКАМ PK ───────────────────────────
+	//   Очки приходят опкодом 6562 (серверный патч P131, AstoryServer feature/pk-name-sync) и
+	//   ставятся сюда через UAsdaWorldSubsystem. Правило (PK-SYSTEM-RULES.md §2): белый 0..29,
+	//   красный 30..99, чёрный 100+. Красится ТОЛЬКО имя (гильдия/титул/полосы не трогаются).
+	//   Приоритет НИЖЕ эталонного цвета одержимости (SoulState==2 перекрывает, как в оригинале
+	//   любая ветка char_updateNameplateColor). Ключ отката — `asda.PK.NameColor` (0 = всегда
+	//   обычный цвет), пороги — `asda.PK.RedAt` / `asda.PK.BlackAt`.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Asda|Nameplate|PK")
+	int32 PkPoints = 0;
+	// Цвет «преступника» (30..99) — sRGB, FColor(R,G,B,A).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Asda|Nameplate|PK")
+	FColor PkRedColor = FColor(0xE0, 0x20, 0x20, 0xFF);
+	// Цвет «убийцы» (100+) — чёрный (у имени есть чёрная обводка, на тёмном фоне читается слабо —
+	//   это осознанное правило PK-SYSTEM-RULES, при желании смягчается здесь или ключами).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Asda|Nameplate|PK")
+	FColor PkBlackColor = FColor(0x00, 0x00, 0x00, 0xFF);
+	// Задать очки PK (0 = белое имя) и перерисовать плашку (для сети/рантайма).
+	UFUNCTION(BlueprintCallable, Category = "Asda|Nameplate")
+	void SetPkPoints(int32 InPoints);
+
 	// Цвет имени NPC (эталон −8818): RGB(255,221,142).
 	static const FColor NpcNameColor;
 

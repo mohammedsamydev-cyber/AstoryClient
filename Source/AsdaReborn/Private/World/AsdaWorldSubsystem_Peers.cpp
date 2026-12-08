@@ -648,6 +648,39 @@ void UAsdaWorldSubsystem::OnPeerSoulStateByCharId(int32 CharId, int32 SoulState)
 	// Актора ещё нет — применится при спавне (ResolveSoulStateFor читает кэш сетевого слоя).
 }
 
+// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): 6562 — очки PK по ИМЕНИ (у сервера P130/P131 ключа
+//   charId нет, теневая таблица по имени; имена персонажей уникальны). Свой не лежит в NetPlayers —
+//   сравниваем с `GetSelfCharName()` (та же общая точка «своё имя», что у GM-гейта). Актора ещё
+//   нет — значение применится при спавне из `UAsdaNetSubsystem::PkPointsByName`.
+void UAsdaWorldSubsystem::OnPkPointsChanged(const FString& CharName, int32 Points)
+{
+	if (CharName.IsEmpty()) { return; }
+	if (CharName.Equals(GetSelfCharName(), ESearchCase::CaseSensitive))
+	{
+		if (AActor* Me = LocalPlayerActor.Get())
+		{
+			if (UAsdaNameplateComponent* NP = Me->FindComponentByClass<UAsdaNameplateComponent>())
+			{
+				NP->SetPkPoints(Points);
+			}
+		}
+		return;
+	}
+	for (TPair<int32, FAsdaNetPlayerEntry>& It : NetPlayers)
+	{
+		if (!It.Value.Name.Equals(CharName, ESearchCase::CaseSensitive)) { continue; }
+		if (AAsdaPlayerCharacter* A = It.Value.Actor.Get())
+		{
+			if (UAsdaNameplateComponent* NP = A->FindComponentByClass<UAsdaNameplateComponent>())
+			{
+				NP->SetPkPoints(Points);
+			}
+		}
+		return;
+	}
+	// Актора ещё нет — применится при спавне (кэш сетевого слоя PkPointsByName).
+}
+
 // 5220: ключ userIdx (эталон FindByUserIdx). Свой userIdx законно бывает нулём — сравниваем
 //   ТОЛЬКО через IsSelfUserIdx (закон self-usernum-zero-is-valid).
 void UAsdaWorldSubsystem::OnPeerSoulStateByUserIdx(int32 UserIdx, int32 SoulState)

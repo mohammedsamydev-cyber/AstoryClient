@@ -261,6 +261,18 @@ void UAsdaWorldSubsystem::SpawnRemotePlayer(const FAsdaRemotePlayer& P)
 			NP->SetCamp(Fac->X, Fac->Y);
 		}
 	}
+	// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3): 6562 тоже может прийти до спавна актора (полная синхронизация
+	//   при входе в мир). Ключ — имя (у сервера P130/P131 charId нет). 0 = белое имя, то же что дефолт.
+	{
+		const UAsdaNetSubsystem* NetForPk = GetGameInstance() ? GetGameInstance()->GetSubsystem<UAsdaNetSubsystem>() : nullptr;
+		if (NetForPk)
+		{
+			if (UAsdaNameplateComponent* NP = Ch->FindComponentByClass<UAsdaNameplateComponent>())
+			{
+				NP->SetPkPoints(NetForPk->GetPkPointsByName(P.Name));
+			}
+		}
+	}
 	// ★ Питомец соседа (6120 тоже в AoI-бандле — приходит раньше спавна владельца).
 	//   ★ ВОЛНА 6: это УЛУЧШЕНИЕ над эталоном (у него питомец появился бы только на ближайшем
 	//   сливе очереди, до 2 с спустя). Ключ `asda.Pet.PeerApplyOnSpawn 0` возвращает эталонный
