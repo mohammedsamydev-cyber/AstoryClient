@@ -320,6 +320,8 @@ void UAsdaWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		//   5220 по userIdx — резервный (enter-map/событийный). Разбор — в сетевом слое.
 		Net->OnPeerSoulStateByCharId.AddUObject(this, &UAsdaWorldSubsystem::OnPeerSoulStateByCharId);
 		Net->OnPeerSoulStateByUserIdx.AddUObject(this, &UAsdaWorldSubsystem::OnPeerSoulStateByUserIdx);
+		// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3): 6562 — очки PK по имени -> цвет имени в плашке.
+		Net->OnPkPoints.AddUObject(this, &UAsdaWorldSubsystem::OnPkPointsChanged);
 		Net->OnSoulmateBond.AddUObject(this, &UAsdaWorldSubsystem::OnSoulmateBond);
 		Net->OnSoulmateBreak.AddUObject(this, &UAsdaWorldSubsystem::OnSoulmateBreak);
 		// ★ 6156: ВИЗУАЛЬНЫЙ КОМПАНЬОН-ХРАНИТЕЛЬ («ангел») — свой И чужие
