@@ -109,6 +109,21 @@ static ASDA_DEV_CVAR(int32, CVarPossessNameColor,
 	TEXT("1 = красить имя одержимого игрока в эталонный 0xFF6AFFF4 (как оригинал); 0 = обычный цвет имени."),
 	ECVF_Default);
 
+// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): цвет имени по очкам PK (опкод 6562, серверный P131).
+//   Правило PK-SYSTEM-RULES.md §2: белый 0..29 / красный 30..99 / чёрный 100+. Красится только имя.
+static ASDA_DEV_CVAR(int32, CVarPkNameColor,
+	TEXT("asda.PK.NameColor"), 1,
+	TEXT("[НАШЕ] 1 = красить имя игрока по очкам PK (красный >= asda.PK.RedAt, чёрный >= asda.PK.BlackAt); 0 = обычный цвет имени."),
+	ECVF_Default);
+static ASDA_DEV_CVAR(int32, CVarPkRedAt,
+	TEXT("asda.PK.RedAt"), 30,
+	TEXT("[НАШЕ] Порог красного имени по очкам PK (PK-SYSTEM-RULES.md §2: 30)."),
+	ECVF_Default);
+static ASDA_DEV_CVAR(int32, CVarPkBlackAt,
+	TEXT("asda.PK.BlackAt"), 100,
+	TEXT("[НАШЕ] Порог чёрного имени по очкам PK (PK-SYSTEM-RULES.md §2: 100)."),
+	ECVF_Default);
+
 // ★ Текст НАШЕГО индикатора одержимости. Отдельного loc-стринга под него в оригинале НЕТ (индикатора
 //   тоже нет), новую loc-строку владелец не заводил — оставлено константой. Если появится строка в
 //   таблице текста — заменить на подстановку (таблицу правит координатор, см. fix_possess_nameplate.md).
@@ -868,6 +883,14 @@ void UAsdaNameplateComponent::SetSoulState(int32 InSoulState)
 {
 	if (SoulState == InSoulState) { return; }
 	SoulState = InSoulState;
+	RefreshNameplate();
+}
+
+// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3): очки PK этого игрока (сеть -> UAsdaWorldSubsystem -> сюда).
+void UAsdaNameplateComponent::SetPkPoints(int32 InPoints)
+{
+	if (PkPoints == InPoints) { return; }
+	PkPoints = FMath::Max(0, InPoints);
 	RefreshNameplate();
 }
 
@@ -1645,6 +1668,15 @@ void UAsdaNameplateComponent::RefreshNameplate()
 	if (bPossessedName)
 	{
 		SetControlTextColored(kCtrlName, DisplayName, true, FLinearColor::FromSRGBColor(PossessNameColor));
+	}
+	else if (Kind == EAsdaNameplateKind::Player && CVarPkNameColor.GetValueOnGameThread() != 0
+		&& PkPoints >= CVarPkRedAt.GetValueOnGameThread())
+	{
+		// ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3): красный >= asda.PK.RedAt (30), чёрный >= asda.PK.BlackAt (100).
+		//   Приоритет НИЖЕ одержимости (эталонный цвет важнее), ВЫШЕ обычного белого. Красится только имя.
+		const bool bBlack = PkPoints >= CVarPkBlackAt.GetValueOnGameThread();
+		SetControlTextColored(kCtrlName, DisplayName, true,
+			FLinearColor::FromSRGBColor(bBlack ? PkBlackColor : PkRedColor));
 	}
 	else if (Kind == EAsdaNameplateKind::Npc && GetOwner() && Cast<AAsdaNpcActor>(GetOwner())
 		&& AsdaNpcMissing::HasPrefix(this, Cast<AAsdaNpcActor>(GetOwner())->NpcId))
