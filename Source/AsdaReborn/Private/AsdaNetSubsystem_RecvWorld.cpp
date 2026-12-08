@@ -126,6 +126,36 @@ void UAsdaNetSubsystem::HandlePacket_World(const Asda::ParsedPacket& Pkt, bool& 
 		OnEnvBatch.Broadcast();
 		break;
 	}
+	case OP_PK_POINTS_SYNC: // 6562 0x19A2 — ★ НАШЕ ДОБАВЛЕНИЕ (PK этап 3, UNTESTED): очки PK для цвета имени.
+	{
+		// Серверный патч P131 (AstoryServer feature/pk-name-sync): полная синхронизация при входе
+		//   (все имена с очками > 0, пачками до 25 записей) + рассылка при смене цветовой полосы.
+		//   Тело: u16 count, затем count записей по 24 б: char[20] имя (cp1251), i16 points, i16 reserved.
+		const std::vector<uint8>& B = Pkt.Body;
+		if (NetNeedLen(B, 2, (int32)Pkt.Opcode))
+		{
+			constexpr int32 kRec = 24;
+			const int32 Count = (int32)AsdaBytes::RdU16(&B[0]);
+			const int32 Avail = ((int32)B.size() - 2) / kRec;
+			const int32 N = FMath::Min(Count, Avail);
+			if (Count > Avail)
+			{
+				UE_LOG(LogAsdaNet, Warning, TEXT("6562 PK: заявлено %d записей, тело вмещает %d (%d б) — разбираем %d"),
+					Count, Avail, (int32)B.size(), N);
+			}
+			for (int32 i = 0; i < N; ++i)
+			{
+				const int32 O = 2 + i * kRec;
+				const FString Name = FAsdaLoginData::DecodeCp1251(B.data() + O, 20);
+				const int32 Points = AsdaBytes::RdI16(&B[O + 20]);
+				if (Name.IsEmpty()) { continue; }
+				PkPointsByName.Add(Name, Points);
+				OnPkPoints.Broadcast(Name, Points);
+			}
+			UE_LOG(LogAsdaNet, Log, TEXT("6562 PK: записей %d (кэш имён: %d)"), N, PkPointsByName.Num());
+		}
+		break;
+	}
 	case OP_RECV_PACKET_MOB_SPAWN: // 4013 0xFAD — БАТЧ мобов. Сервер пакует записи по 173 б вплотную
 	{                              //   (Send_SectorInNewAddMonsterInfo: `memcpy(&Src[v15],rec,0xADu); v15+=173`),
 	                               //   но ЭТАЛОН (наша IDB-сборка 13 344 768 б, юзер играет ИМЕННО ей) шагает
